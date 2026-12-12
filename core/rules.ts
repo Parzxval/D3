@@ -2,9 +2,8 @@
 // once, and the events it returns are a record of what happened. Whoever called
 // apply() decides how, or whether, to show them over time.
 
-import { isPassable, type Terrain, terrainAt } from "./terrain.ts";
+import { isPassable, TERRAIN, type Terrain, terrainAt } from "./terrain.ts";
 import { CAPSTONE, type Recipe, RECIPES } from "./recipes.ts";
-import { TERRAIN } from "./terrain.ts";
 
 export type Cell = { x: number; y: number };
 export type Direction = "north" | "south" | "east" | "west";
@@ -31,7 +30,7 @@ export type GameEvent =
   | { type: "moved"; from: Cell; to: Cell }
   | { type: "blocked"; at: Cell; toward: Cell; terrain: Terrain }
   | { type: "gathered"; at: Cell; item: string; inventory: Inventory }
-  | { type: "gatherFailed"; at: Cell }
+  | { type: "gatherFailed" }
   | { type: "crafted"; recipe: string; inventory: Inventory }
   | { type: "craftFailed"; recipe: string; missing: Inventory }
   | { type: "won" };
@@ -103,7 +102,7 @@ function move(state: GameState, direction: Direction): GameEvent[] {
 function gather(state: GameState): GameEvent[] {
   const at = { ...state.player };
   const item = yieldAt(state, at);
-  if (!item) return [{ type: "gatherFailed", at }];
+  if (!item) return [{ type: "gatherFailed" }];
   state.gathered[`${at.x},${at.y}`] = true;
   state.inventory[item] = (state.inventory[item] ?? 0) + 1;
   return [{ type: "gathered", at, item, inventory: { ...state.inventory } }];
