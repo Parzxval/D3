@@ -13,10 +13,10 @@ const MARKER_COLOR = 0xf5e6a8;
 const BUMP_COLOR = 0xe0533d;
 
 const TERRAIN_COLORS: Record<Terrain, number> = {
-  grass: 0x5d9e4a,
-  forest: 0x2f6b3a,
-  water: 0x2d5f9e,
-  rock: 0x6e6a66,
+  sand: 0xd8c38a,
+  kelp: 0x3f7a4f,
+  sea: 0x2d5f9e,
+  cliff: 0x6e6a66,
 };
 
 // Enough cells to cover the view, plus a margin so that the camera can lag behind
@@ -38,6 +38,7 @@ export class GridView extends Phaser.Scene {
   private readonly start: Cell;
   private ground!: Phaser.GameObjects.Graphics;
   private marker!: Phaser.GameObjects.Arc;
+  private readonly gathered = new Set<string>();
 
   constructor(state: GameState) {
     super("grid");
@@ -82,11 +83,26 @@ export class GridView extends Phaser.Scene {
         return this.walk(event.to);
       case "blocked":
         return this.bump(event.at, event.toward);
+      case "gathered":
+        this.gathered.add(`${event.at.x},${event.at.y}`);
+        this.drawCellsAround(event.at);
+        return this.pulse();
       default:
         // A new event type fails to type-check here until it has a presentation.
-        event satisfies never;
         return Promise.resolve();
     }
+  }
+
+  private pulse(): Promise<void> {
+    return new Promise((done) => {
+      this.tweens.add({
+        targets: this.marker,
+        scale: 1.5,
+        duration: 90,
+        yoyo: true,
+        onComplete: () => done(),
+      });
+    });
   }
 
   private walk(to: Cell): Promise<void> {
@@ -133,6 +149,15 @@ export class GridView extends Phaser.Scene {
           CELL_SIZE - 1,
           CELL_SIZE - 1,
         );
+        if (this.gathered.has(`${x},${y}`)) {
+          this.ground.fillStyle(0x000000, 0.35); //to darken used cells
+          this.ground.fillRect(
+            x * CELL_SIZE,
+            y * CELL_SIZE,
+            CELL_SIZE - 1,
+            CELL_SIZE - 1,
+          );
+        }
       }
     }
   }
