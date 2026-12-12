@@ -22,6 +22,8 @@ export class Controller {
   // to read the core here. During playback, the core is ahead of what the player
   // has seen, and reading it would show the future.
   onSettled: () => void = () => {};
+  //send all commands to core for recording run (step 6)
+  readonly recorded: Command[] = [];
 
   constructor(state: GameState, presenter: Presenter) {
     this.state = state;
@@ -36,7 +38,15 @@ export class Controller {
     addEventListener("blur", () => this.held = []);
   }
 
+  send(command: Command) {
+    this.pressed = command;
+    this.next();
+  }
+
   private keyDown(event: KeyboardEvent) {
+    if (event.key === "g" && !event.repeat) {
+      return this.send({ type: "gather" });
+    }
     const direction = ARROWS[event.key];
     if (!direction || event.ctrlKey || event.metaKey || event.altKey) return;
     // Otherwise arrow keys would also scroll the page.
@@ -66,6 +76,7 @@ export class Controller {
 
     // Playing nothing would report idle at once, and a held key would land back
     // here until the stack overflowed. No events means there is nothing to wait for.
+    this.recorded.push(command);
     const events = apply(this.state, command);
     if (events.length > 0) this.presenter.play(events);
   }

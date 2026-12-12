@@ -1,4 +1,4 @@
-import { newGame } from "../core/mod.ts";
+import { missingFor, newGame, RECIPES } from "../core/mod.ts";
 import { Controller } from "./controller.ts";
 import { startGridView } from "./grid/grid_view.ts";
 import { Hud } from "./hud.ts";
@@ -20,6 +20,25 @@ const sounds = new Sounds(
 const grid = await startGridView(document.getElementById("grid")!, state);
 const presenter = new Presenter([grid, hud, sounds]);
 const controller = new Controller(state, presenter);
+
+const buttons = RECIPES.map((recipe) => {
+  const button = document.createElement("button");
+  button.addEventListener("click", (event) => {
+    controller.send({ type: "craft", recipe: recipe.name });
+    if (event.detail > 0) button.blur(); // give keys back after a mouse click
+  });
+  document.getElementById("recipes")!.append(button);
+  return button;
+});
+const updateRecipes = () =>
+  RECIPES.forEach((recipe, i) => {
+    const ready = Object.keys(missingFor(state, recipe)).length === 0;
+    buttons[i].textContent = `${recipe.name} (${
+      Object.entries(recipe.inputs).map(([k, n]) => `${n} ${k}`).join(" + ")
+    })${ready ? " ✓" : ""}`;
+  });
+updateRecipes();
+controller.onSettled = updateRecipes;
 
 // For poking at in the browser console, such as comparing logical state with
 // presentation state: game.state
