@@ -16,6 +16,23 @@ export const TERRAIN: Record<Terrain, TerrainRow> = {
   cliff: { yields: null, passable: false },
 };
 
+export function terrainAt(seed: number, x: number, y: number): Terrain {
+  const raw = 0.65 * noise(seed, x, y, 9) + 0.35 * noise(seed + 1, x, y, 3);
+  const height = 0.5 + (raw - 0.5) * Math.min(1, Math.hypot(x, y) / 10);
+  if (height < 0.3) return "sea";
+  if (height > 0.7) return "cliff";
+  return noise(seed + 2, x, y, 6) < 0.45 ? "kelp" : "sand";
+}
+
+export function isPassable(
+  terrain: Terrain,
+  inventory: Record<string, number>,
+): boolean {
+  const row = TERRAIN[terrain];
+  return row.passable ||
+    (row.opensWith !== undefined && (inventory[row.opensWith] ?? 0) > 0);
+}
+
 // Value noise: random numbers at coarse grid points, blended between them, so
 // that terrain forms regions instead of static.
 function noise(seed: number, x: number, y: number, scale: number): number {
