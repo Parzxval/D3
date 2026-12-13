@@ -1,4 +1,27 @@
-# D3 starter
+# D3 Coast Game
+
+Playable Link: https://parzxval.github.io/D3
+
+You are on a coast map where you can gather driftwood, kelp, and pearls, create rope, and build a raft. The game is won once you craft a crown.
+
+## How to play
+
+- Arrow keys: move
+- G: gather resources
+- You can't traverse cliffs, but can traverse water by building a raft
+- The goal is to craft a crown
+
+## Add a recipe
+
+- deno task setup
+- deno task dev
+
+- To add a recipe, add one row to 'RECIPES' in 'core.recipes.ts':
+  { name: "name", inputs: { material1: num, material2, num }, output: "name" },
+
+- deno task test
+
+## D3 starter
 
 A walking skeleton: one thin slice of a game that works from end to end. The player moves gridwise over a big seeded world, with a game core that knows nothing about Phaser and a Phaser client that presents what the core reports. Assignment instructions are on Canvas.
 
