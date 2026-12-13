@@ -111,6 +111,13 @@ function gather(state: GameState): GameEvent[] {
 function craft(state: GameState, name: string): GameEvent[] {
   const recipe = RECIPES.find((r) => r.name === name);
   if (!recipe) return [{ type: "craftFailed", recipe: name, missing: {} }];
+  // this fixes error for step 7; makes sure you can only craft "key" items once
+  const isOpener = Object.values(TERRAIN).some((t) =>
+    t.opensWith === recipe.output
+  );
+  if (isOpener && (state.inventory[recipe.output] ?? 0) > 0) {
+    return [{ type: "craftFailed", recipe: name, missing: {} }];
+  }
   const missing = missingFor(state, recipe);
   if (Object.keys(missing).length > 0) {
     return [{ type: "craftFailed", recipe: name, missing }];

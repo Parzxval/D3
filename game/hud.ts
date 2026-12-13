@@ -18,7 +18,9 @@ function describe(event: GameEvent): string {
     case "crafted":
       return `crafted ${event.recipe}`;
     case "craftFailed":
-      return `can't craft ${event.recipe}: need ${list(event.missing)}`;
+      return Object.keys(event.missing).length > 0
+        ? `can't craft ${event.recipe}: need ${list(event.missing)}`
+        : `you already have a ${event.recipe}`;
     case "won":
       return "yay!!! you made the crown! :>";
   }
